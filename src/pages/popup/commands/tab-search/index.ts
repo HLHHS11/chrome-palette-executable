@@ -7,10 +7,11 @@ import { faviconURL } from "../../Entry";
 import { hotkeyLaunchIntentMessage } from "./hotkey-launch-intent";
 import { ResultCacheStore } from "./result-cache";
 import { TabSearchRunner } from "./search-runner";
-import type { TabSnapshot } from "./types";
+import type { ClosedTabSnapshot, TabSnapshot } from "./types";
 
+export { collectClosedTabs } from "./collect-closed-tabs";
 export { collectTabSnapshots } from "./collect-tab-snapshots";
-export type { TabSnapshot } from "./types";
+export type { ClosedTabSnapshot, TabSnapshot } from "./types";
 
 export const TAB_SEARCH_KEYWORD = "s";
 
@@ -26,6 +27,8 @@ const entryCommand: Command = {
 
 type Deps = {
   corpus: () => readonly TabSnapshot[];
+  /** 閉じたタブ。読み込み中は undefined。 */
+  closedCorpus: () => readonly ClosedTabSnapshot[] | undefined;
 };
 
 /**
@@ -38,9 +41,10 @@ export class TabSearch {
   private readonly cache = new ResultCacheStore();
   private readonly runner: TabSearchRunner;
 
-  constructor({ corpus }: Deps) {
+  constructor({ corpus, closedCorpus }: Deps) {
     this.runner = new TabSearchRunner({
       ofSource: corpus,
+      ofClosedSource: closedCorpus,
       cacheStore: this.cache,
     });
   }
@@ -62,7 +66,7 @@ export class TabSearch {
           .loadFresh()
           .then((restored) => {
             if (!restored) return;
-            this.runner.primeFromCache(restored.hits, restored.query);
+            this.runner.primeFromCache(restored);
             const prefix = `${TAB_SEARCH_KEYWORD}>`;
             const nextInput = `${prefix}${restored.query}`;
             setInput(nextInput);

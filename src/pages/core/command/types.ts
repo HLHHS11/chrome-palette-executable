@@ -74,6 +74,11 @@ type CommandBase = {
    * 重複していない行では undefined。
    */
   duplicateHighlightColor?: DuplicateHighlightColor;
+  /**
+   * 行の見た目の調子。`muted` は、選べるが主役ではない行 (今は開いていないタブなど) を
+   * 網掛けで一段引いて見せる。
+   */
+  tone?: "muted";
   /** 入力欄の右に並べる引数。選択中の行のものだけが表示される。 */
   args?: readonly CommandArg[];
 };

@@ -10,7 +10,13 @@ import type {
 import { planBulkRestore } from "./bulk-restore";
 import { MEMO_DEFAULT_COLOR, normalizeMemoColor } from "./colors";
 import { MEMO_DEFAULT_LAYOUT } from "./types";
-import type { Memo, MemoLayout, MemoSummary, OrphanMemo } from "./types";
+import type {
+  DetachedMemoSummary,
+  Memo,
+  MemoLayout,
+  MemoSummary,
+  OrphanMemo,
+} from "./types";
 
 /** スキーマ変更に備えて版を含める。改名しても保存済みを落とさないよう据え置き。 */
 const NAMESPACE = "tab-memo.v1";
@@ -115,6 +121,23 @@ export class MemoRepository {
       });
     }
     return summaries;
+  }
+
+  /** 本文のある孤児メモを、外れた時刻と外れた時の URL 付きで返す。 */
+  async listDetachedSummaries(): Promise<DetachedMemoSummary[]> {
+    const orphans = await this.store.orphans();
+    return orphans.flatMap((record) =>
+      record.value.text.length === 0 || record.detachedAt === undefined
+        ? []
+        : [
+            {
+              url: record.binding.url,
+              text: record.value.text,
+              color: normalizeMemoColor(record.value.color),
+              detachedAt: record.detachedAt,
+            },
+          ]
+    );
   }
 
   /** 期限の切れた孤児を捨てる。保存領域が増える一方にならないための後始末。 */

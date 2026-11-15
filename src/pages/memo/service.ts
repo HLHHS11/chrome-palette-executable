@@ -2,6 +2,7 @@ import type { MemoColor } from "./colors";
 import { MemoRepository } from "./repository";
 import { MEMO_FONT_SCALE } from "./types";
 import type {
+  DetachedMemoSummary,
   Memo,
   MemoDisplayState,
   MemoLayout,
@@ -120,6 +121,10 @@ export class MemoService {
   /** 一覧 UI と検索が使う、本文のあるメモの一覧。 */
   async listSummaries(): Promise<MemoSummary[]> {
     return this.repository.listAttachedSummaries();
+  }
+
+  async listDetachedSummaries(): Promise<DetachedMemoSummary[]> {
+    return this.repository.listDetachedSummaries();
   }
 
   /** そのタブが引き継げる、宙に浮いたメモ。同じ URL のものだけ。 */

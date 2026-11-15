@@ -15,6 +15,17 @@ export type GetPageTextResponseBody = {
   lang: string;
 };
 
+/** 本文 (innerText) の空白を 1 つに畳み、`maxLength` 文字で打ち切ったもの。 */
+export function readNormalizedPageText(maxLength: number): string {
+  const raw = document.body?.innerText ?? "";
+  return raw
+    .replace(/[\r\n\f]+/g, "\n")
+    .replace(/[ \t]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, maxLength);
+}
+
 /**
  * このタブの本文テキストスナップショットを返す。
  *
@@ -23,13 +34,7 @@ export type GetPageTextResponseBody = {
  * URL/title フォールバック扱いになるので、ここでは握りつぶさず通常通り返す。
  */
 export function getPageText(): RpcResponse<GetPageTextResponseBody> {
-  const raw = document.body?.innerText ?? "";
-  const normalized = raw
-    .replace(/[\r\n\f]+/g, "\n")
-    .replace(/[ \t]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, MAX_TEXT_LENGTH);
+  const text = readNormalizedPageText(MAX_TEXT_LENGTH);
   const lang = document.documentElement.lang || "";
-  return { ok: true, data: { text: normalized, lang } };
+  return { ok: true, data: { text, lang } };
 }

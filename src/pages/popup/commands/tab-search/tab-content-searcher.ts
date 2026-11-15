@@ -8,6 +8,14 @@ import type {
 import type { TabSnapshot } from "./types";
 
 /**
+ * 検索の対象にできるタブの中身。開いているタブも閉じたタブも、スコアリングに使うのはこれらだけ。
+ */
+type TabSearchDocument = Pick<
+  TabSnapshot,
+  "title" | "text" | "path" | "host" | "memo" | "lastAccessed"
+>;
+
+/**
  * スコアリング重み。本文中心 + URL パスは薄く残す方針。
  * 値は plan-cross-tab-search.md と同期させること。
  */
@@ -211,12 +219,15 @@ function tokenize(query: string): string[] {
  *   (メモは意図的に書かれた言葉なので、本文に無いのは当たり前)
  * - スニペットは body の最初のヒット位置から切り出す
  */
-export const tabContentSearcher: Searcher<TabSnapshot> = {
-  run(query, candidates) {
+export const tabContentSearcher = {
+  run<T extends TabSearchDocument>(
+    query: string,
+    candidates: readonly T[]
+  ): SearchHit<T>[] {
     const tokens = tokenize(query);
     if (tokens.length === 0) return [];
 
-    const hits: SearchHit<TabSnapshot>[] = [];
+    const hits: SearchHit<T>[] = [];
 
     for (const snap of candidates) {
       const titleLower = snap.title.toLowerCase();
@@ -329,4 +340,4 @@ export const tabContentSearcher: Searcher<TabSnapshot> = {
     );
     return hits;
   },
-};
+} satisfies Searcher<TabSnapshot>;

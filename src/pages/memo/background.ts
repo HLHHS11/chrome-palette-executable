@@ -9,7 +9,13 @@ import { routes as contentRoutes } from "../content/routes";
 import { isMemoColor } from "./colors";
 import type { MemoColor } from "./colors";
 import { MemoService } from "./service";
-import type { Memo, MemoLayout, MemoSummary, OrphanMemo } from "./types";
+import type {
+  DetachedMemoSummary,
+  Memo,
+  MemoLayout,
+  MemoSummary,
+  OrphanMemo,
+} from "./types";
 
 const service = new MemoService();
 const callContentRpc = createTabsRpcClient<typeof contentRoutes>();
@@ -171,6 +177,15 @@ export async function listMemos(): Promise<
   RpcResponse<{ memos: MemoSummary[] }>
 > {
   return { ok: true, data: { memos: await service.listSummaries() } };
+}
+
+export async function listDetachedMemos(): Promise<
+  RpcResponse<{ memos: DetachedMemoSummary[] }>
+> {
+  return {
+    ok: true,
+    data: { memos: await service.listDetachedSummaries() },
+  };
 }
 
 export async function listOrphanMemos(

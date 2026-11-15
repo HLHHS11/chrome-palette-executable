@@ -19,9 +19,21 @@ export type CachedHit = {
   highlights?: HighlightSpec;
 };
 
-type CachedState = {
+/** 閉じたタブの検索結果。復元時は `url` から開き直しの操作を組み立て直す。 */
+export type CachedClosedHit = Omit<
+  CachedHit,
+  "tabId" | "windowId" | "lastAccessed"
+> & {
+  closedAt: number;
+};
+
+export type CachedResults = {
   query: string;
   hits: CachedHit[];
+  closedHits: CachedClosedHit[];
+};
+
+type CachedState = CachedResults & {
   computedAt: number;
 };
 
@@ -37,22 +49,23 @@ export class ResultCacheStore {
     );
   }
 
-  async loadFresh(): Promise<{ query: string; hits: CachedHit[] } | null> {
+  async loadFresh(): Promise<CachedResults | null> {
     if (!this.isAvailable()) return null;
     try {
       const obj = await chrome.storage.session.get(KEY);
       const v = obj[KEY] as CachedState | undefined;
       if (!v) return null;
       if (Date.now() - v.computedAt > TTL_MS) return null;
-      return { query: v.query, hits: v.hits };
+      // 閉じたタブの検索を入れる前に保存されたキャッシュには closedHits が無い。
+      return { query: v.query, hits: v.hits, closedHits: v.closedHits ?? [] };
     } catch {
       return null;
     }
   }
 
-  save(query: string, hits: CachedHit[]): void {
+  save(results: CachedResults): void {
     if (!this.isAvailable()) return;
-    const value: CachedState = { query, hits, computedAt: Date.now() };
+    const value: CachedState = { ...results, computedAt: Date.now() };
     void chrome.storage.session.set({ [KEY]: value });
   }
 

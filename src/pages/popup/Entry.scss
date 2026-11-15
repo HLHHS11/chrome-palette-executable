@@ -29,6 +29,10 @@ li.Entry {
     }
   }
 
+  &.muted:not(.selected):not(:hover) {
+    background-color: var(--entry-muted-background-color);
+  }
+
   img {
     margin-top: 11px;
     margin-right: 6px;

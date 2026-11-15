@@ -16,6 +16,7 @@ export {
   MEMO_FONT_SCALE,
 } from "./types";
 export type {
+  DetachedMemoSummary,
   OrphanMemo,
   Memo,
   MemoDisplayState,

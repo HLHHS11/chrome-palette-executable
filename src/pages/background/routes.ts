@@ -5,6 +5,7 @@ import {
   editMemo,
   forgetOrphanMemo,
   getMemo,
+  listDetachedMemos,
   listMemos,
   listOrphanMemos,
   removeMemo,
@@ -14,6 +15,7 @@ import {
   toggleMemoSize,
   updateMemoLayout,
 } from "@pages/memo/background";
+import { saveTabArchiveSnapshot } from "@pages/tab-archive/background";
 import {
   forgetUnmatchedManualProtection,
   listTabRetentionOverview,
@@ -111,6 +113,10 @@ export const backgroundRoutes = [
     handler: listMemos,
   },
   {
+    name: "memo.listDetached",
+    handler: listDetachedMemos,
+  },
+  {
     name: "memo.listOrphans",
     handler: listOrphanMemos,
   },
@@ -129,6 +135,10 @@ export const backgroundRoutes = [
   {
     name: "memo.restoreBulk",
     handler: restoreMemosInBulk,
+  },
+  {
+    name: "tabArchive.save",
+    handler: saveTabArchiveSnapshot,
   },
   {
     name: "timer.start",

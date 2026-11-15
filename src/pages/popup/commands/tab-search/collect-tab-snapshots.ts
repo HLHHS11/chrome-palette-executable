@@ -5,6 +5,7 @@ import type { MemoColor } from "@pages/memo";
 
 import { faviconURL } from "../../Entry";
 import type { TabSnapshot } from "./types";
+import { splitUrl } from "./url-parts";
 
 const callContentRpc = createTabsRpcClient<typeof contentRoutes>();
 const callBackgroundRpc = createRuntimeRpcClient<typeof backgroundRoutes>();
@@ -45,14 +46,7 @@ export async function collectTabSnapshots(): Promise<TabSnapshot[]> {
       if (tab.id === undefined || tab.windowId === undefined) return null;
       const url = tab.url || "";
       const title = tab.title || "Untitled";
-      const { host, path } = (() => {
-        try {
-          const u = new URL(url);
-          return { host: u.hostname, path: u.pathname + u.search + u.hash };
-        } catch {
-          return { host: "", path: url };
-        }
-      })();
+      const { host, path } = splitUrl(url);
 
       const rpcResult = await callContentRpc(
         { name: "tabSearch.getPageText" },

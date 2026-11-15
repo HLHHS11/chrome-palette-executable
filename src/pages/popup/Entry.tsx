@@ -81,6 +81,7 @@ export default function Entry(props: {
       class="Entry"
       classList={{
         selected: props.isSelected,
+        muted: props.command.tone === "muted",
         [`duplicate_${props.command.duplicateHighlightColor}`]:
           props.command.duplicateHighlightColor !== undefined,
       }}

@@ -76,6 +76,14 @@ export interface MemoSummary {
   color: MemoColor;
 }
 
+/** タブを閉じて結びつきが外れたメモ。閉じたタブの検索で、閉じた時点のメモを添えるために使う。 */
+export interface DetachedMemoSummary {
+  url: string;
+  text: string;
+  color: MemoColor;
+  detachedAt: number;
+}
+
 /** どのタブにも結びついていないメモ。セッション復元で行き場を失ったもの。 */
 export interface OrphanMemo {
   recordId: string;

@@ -20,21 +20,23 @@ import {
 
 import { listAllCommands } from "../command";
 import PaletteShell from "./PaletteShell";
+import MemoColorPickerView from "./commands/memo/MemoColorPickerView";
+import { memoColorPicker } from "./commands/memo/view-intent";
 import {
   TAB_RETENTION_KEYWORD,
   TabRetentionView,
 } from "./commands/tab-retention";
 import {
+  type ClosedTabSnapshot,
   TAB_SEARCH_KEYWORD,
   TabSearch,
   type TabSnapshot,
+  collectClosedTabs,
   collectTabSnapshots,
 } from "./commands/tab-search";
 import TimerFormView from "./commands/timer/TimerFormView";
 import TimerListView from "./commands/timer/TimerListView";
 import { EMPTY_DURATION_FIELDS, timerView } from "./commands/timer/view-intent";
-import MemoColorPickerView from "./commands/memo/MemoColorPickerView";
-import { memoColorPicker } from "./commands/memo/view-intent";
 import {
   VERTICAL_TABS_KEYWORD,
   type VerticalTabItem,
@@ -67,7 +69,18 @@ type ContentRpcMessage = ExtractRpcRequest<(typeof routes)[number]>;
 const tabSnapshots = createLazyResource<TabSnapshot[]>([], () =>
   collectTabSnapshots()
 );
-const tabSearch = new TabSearch({ corpus: tabSnapshots });
+const closedTabSnapshots = createLazyResource<ClosedTabSnapshot[] | undefined>(
+  undefined,
+  () =>
+    collectClosedTabs().catch((e) => {
+      console.error(`エラーが発生しました。詳細: ${e}`);
+      return [];
+    })
+);
+const tabSearch = new TabSearch({
+  corpus: tabSnapshots,
+  closedCorpus: closedTabSnapshots,
+});
 tabSearch.restoreSession();
 
 const [activeTabPageUrl] = createResource(

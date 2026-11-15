@@ -31,3 +31,15 @@ export type TabSnapshot = {
    */
   lastAccessed?: number;
 };
+
+/**
+ * 閉じたタブを検索の候補にしたもの。開いているタブと同じ検索器にかけるため、
+ * スコアリングに使う欄は `TabSnapshot` と揃える。
+ */
+export type ClosedTabSnapshot = Pick<
+  TabSnapshot,
+  "title" | "url" | "host" | "path" | "text" | "favicon" | "memo" | "memoColor"
+> & {
+  /** 閉じた時刻 (ms epoch)。相対時刻表示に使う。 */
+  closedAt: number;
+};

@@ -1,6 +1,7 @@
 import { HotkeyLauncher } from "@core/hotkey";
 import { registerRoutes } from "@core/rpc";
 import { bindMemo } from "@pages/memo/background";
+import { bindTabArchive } from "@pages/tab-archive/background";
 import { bindTabRetention } from "@pages/tab-retention/background";
 import { bindTimer } from "@pages/timer/background";
 
@@ -15,6 +16,7 @@ bindNotificationClickHandler();
 bindTabNumberingAutoHide();
 bindTabRetention();
 bindMemo();
+bindTabArchive();
 bindTimer();
 
 const hotkeyLauncher = new HotkeyLauncher();
